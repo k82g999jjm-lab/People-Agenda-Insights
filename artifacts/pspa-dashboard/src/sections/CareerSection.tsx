@@ -48,12 +48,7 @@ export function CareerSection() {
   if (drill === "noPlatform") {
     drillTitle = "PLs with >12 months tenure and no platform";
     drillDesc = `${plsNoPlatform.length} PLs identified from the May 15, 2026 snapshot`;
-    drillContent = (
-      <PplTable
-        rows={plsNoPlatform}
-        columns={plColumns}
-      />
-    );
+    drillContent = <PplTable rows={plsNoPlatform} columns={plColumns} />;
   } else if (drill === "onCM" || drill === "cmSplit") {
     drillTitle =
       drill === "onCM"
@@ -77,8 +72,28 @@ export function CareerSection() {
         />
         <KpiCard
           label="CM1 vs CM2 split"
-          value={`${INDICATIVE_CM1_COUNT} / ${INDICATIVE_CM2_COUNT}`}
-          sub={`CM1: ${INDICATIVE_CM1_COUNT} · CM2: ${INDICATIVE_CM2_COUNT}`}
+          value={
+            <div className="flex items-end gap-4">
+              <div className="flex flex-col leading-tight">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  CM1
+                </span>
+                <span className="text-3xl font-semibold tabular-nums">
+                  {INDICATIVE_CM1_COUNT}
+                </span>
+              </div>
+              <span className="pb-1.5 text-2xl font-light text-muted-foreground/60">/</span>
+              <div className="flex flex-col leading-tight">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  CM2
+                </span>
+                <span className="text-3xl font-semibold tabular-nums">
+                  {INDICATIVE_CM2_COUNT}
+                </span>
+              </div>
+            </div>
+          }
+          sub={`${INDICATIVE_CM1_COUNT + INDICATIVE_CM2_COUNT} PPLs on CM in total`}
           accent="amber"
           indicative
           onClick={() => setDrill("cmSplit")}
@@ -107,18 +122,74 @@ export function CareerSection() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-card-border bg-card p-5 shadow-xs">
-        <h3 className="text-base font-semibold">PLs without a platform (tenure &gt; 12 months)</h3>
-        <p className="text-xs text-muted-foreground mb-4">
-          Project Leaders who have been at PL level for more than 12 months (CDX &gt; 12) and have
-          no platform assignment in the source sheet.
-        </p>
+      <div className="rounded-lg border border-card-border bg-card shadow-xs overflow-hidden">
+        <div className="p-5 pb-3">
+          <div className="flex items-baseline justify-between gap-3 flex-wrap">
+            <h3 className="text-base font-semibold">
+              PLs without a platform{" "}
+              <span className="text-muted-foreground font-normal">(tenure &gt; 12 months)</span>
+            </h3>
+            <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold tabular-nums text-secondary-foreground">
+              {plsNoPlatform.length} PLs
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            Project Leaders at PL level for more than 12 months (CDX &gt; 12) with no platform
+            assignment in the source sheet.
+          </p>
+        </div>
         {plsNoPlatform.length === 0 ? (
-          <div className="text-sm text-muted-foreground py-6 text-center">
+          <div className="text-sm text-muted-foreground py-8 text-center border-t">
             No PLs match this filter.
           </div>
         ) : (
-          <PplTable rows={plsNoPlatform} columns={plColumns} />
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-muted/60 text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <th className="text-left font-semibold py-2.5 px-5">Name</th>
+                  <th className="text-left font-semibold py-2.5 px-3">Cohort</th>
+                  <th className="text-right font-semibold py-2.5 px-3">Tenure</th>
+                  <th className="text-left font-semibold py-2.5 px-3">Office</th>
+                  <th className="text-left font-semibold py-2.5 px-3">Platform</th>
+                  <th className="text-left font-semibold py-2.5 px-5">Comments</th>
+                </tr>
+              </thead>
+              <tbody>
+                {plsNoPlatform.map((p, i) => (
+                  <tr
+                    key={p.name}
+                    className={`border-t border-card-border hover:bg-muted/30 transition-colors ${i % 2 === 1 ? "bg-muted/15" : ""}`}
+                  >
+                    <td className="py-3 px-5 font-semibold text-foreground">{p.name}</td>
+                    <td className="py-3 px-3">
+                      <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground border border-card-border">
+                        {p.cohort}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 text-right tabular-nums">
+                      {p.cdx != null ? (
+                        <>
+                          {p.cdx} <span className="text-muted-foreground text-xs">mo</span>
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="py-3 px-3 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+                      {p.office}
+                    </td>
+                    <td className="py-3 px-3 text-muted-foreground italic">
+                      {p.platform?.trim() || "—"}
+                    </td>
+                    <td className="py-3 px-5 text-xs text-muted-foreground max-w-xs">
+                      {p.availabilityComments || ""}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
