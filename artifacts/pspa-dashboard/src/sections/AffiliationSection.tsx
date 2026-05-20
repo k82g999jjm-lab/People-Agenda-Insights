@@ -5,7 +5,9 @@ import { DrillDialog } from "@/components/DrillDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+type CandidateRow = AffiliationCandidate & { waitlistRank?: number };
 type DrillKey = "pipeline" | "waitlist" | "toAffiliate" | "noAffiliation" | null;
+type StatusKind = "affiliate" | "waitlist" | "no";
 
 export function AffiliationSection() {
   const [openSlots, setOpenSlots] = useState<number>(3);
@@ -22,12 +24,23 @@ export function AffiliationSection() {
     return { all, toAffiliate, waitlist, noAffiliation };
   }, []);
 
+  // Group "ready to affiliate" by category for sectioned display
+  const toAffiliateByCategory = useMemo(() => {
+    const map = new Map<string, CandidateRow[]>();
+    for (const c of groups.toAffiliate) {
+      const key = simplifyCategory(c.category);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(c);
+    }
+    return Array.from(map.entries());
+  }, [groups.toAffiliate]);
+
   const filledNet = Math.min(openSlots, groups.toAffiliate.length);
   const remainingOpen = Math.max(0, openSlots - filledNet);
 
   let drillTitle = "";
   let drillDesc = "";
-  let drillRows: (AffiliationCandidate & { waitlistRank?: number })[] = [];
+  let drillRows: CandidateRow[] = [];
   if (drill === "pipeline") {
     drillTitle = "Full PL affiliation pipeline";
     drillDesc = `${groups.all.length} candidates evaluated in May 2026 round`;
@@ -91,23 +104,26 @@ export function AffiliationSection() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-lg border border-card-border bg-card p-5 shadow-xs">
-          <h3 className="text-base font-semibold">Recommended to affiliate</h3>
-          <p className="text-xs text-muted-foreground mb-4">
-            Top-rated candidates with ≥3 MDP exposure and multiple top votes.
-          </p>
-          <CandidateList rows={groups.toAffiliate} />
-        </div>
-
-        <div className="rounded-lg border border-card-border bg-card p-5 shadow-xs">
-          <h3 className="text-base font-semibold">Waitlist (in order)</h3>
-          <p className="text-xs text-muted-foreground mb-4">
-            Ordered queue if additional slots open or top picks decline.
-          </p>
-          <CandidateList rows={groups.waitlist} showRank />
-        </div>
+      {/* Ready to affiliate — grouped by category */}
+      <div className="space-y-4">
+        {toAffiliateByCategory.map(([category, rows]) => (
+          <CandidateCard
+            key={category}
+            title={`Ready to affiliate — ${category}`}
+            rows={rows}
+            defaultStatus="affiliate"
+          />
+        ))}
       </div>
+
+      {/* Waitlist */}
+      <CandidateCard
+        title="Waitlist — in order"
+        subtitle="Ordered queue if additional slots open or top picks decline."
+        rows={groups.waitlist}
+        showRank
+        defaultStatus="waitlist"
+      />
 
       <DrillDialog
         open={!!drill}
@@ -115,58 +131,167 @@ export function AffiliationSection() {
         title={drillTitle}
         description={drillDesc}
       >
-        <CandidateList rows={drillRows} showRank={drill === "waitlist"} full />
+        <CandidateCard
+          rows={drillRows}
+          showRank={drill === "waitlist"}
+          flat
+          defaultStatus={
+            drill === "toAffiliate"
+              ? "affiliate"
+              : drill === "waitlist"
+                ? "waitlist"
+                : drill === "noAffiliation"
+                  ? "no"
+                  : undefined
+          }
+        />
       </DrillDialog>
     </div>
   );
 }
 
-function CandidateList({
+function CandidateCard({
+  title,
+  subtitle,
   rows,
   showRank,
-  full,
+  defaultStatus,
+  flat,
 }: {
-  rows: (AffiliationCandidate & { waitlistRank?: number })[];
+  title?: string;
+  subtitle?: string;
+  rows: CandidateRow[];
   showRank?: boolean;
-  full?: boolean;
+  defaultStatus?: StatusKind;
+  flat?: boolean;
 }) {
-  if (rows.length === 0) {
-    return <div className="text-sm text-muted-foreground py-6 text-center">None.</div>;
-  }
+  const wrapperClass = flat
+    ? ""
+    : "rounded-lg border border-card-border bg-card p-5 shadow-xs";
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="text-xs uppercase tracking-wide text-muted-foreground">
-          <tr className="border-b text-left">
-            {showRank && <th className="py-2 px-2">#</th>}
-            <th className="py-2 px-2">Name</th>
-            <th className="py-2 px-2">Level</th>
-            <th className="py-2 px-2 text-right">CDX</th>
-            <th className="py-2 px-2 text-right">Exposure</th>
-            <th className="py-2 px-2 text-right">Avg score</th>
-            {full && <th className="py-2 px-2">Bucket</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((c) => (
-            <tr key={c.name} className="border-b last:border-0 hover:bg-muted/40">
-              {showRank && (
-                <td className="py-2 px-2 font-semibold tabular-nums">
-                  {c.waitlistRank ?? "—"}
-                </td>
-              )}
-              <td className="py-2 px-2 font-medium">{c.name}</td>
-              <td className="py-2 px-2">{c.level}</td>
-              <td className="py-2 px-2 text-right tabular-nums">{c.cdx ?? "—"}</td>
-              <td className="py-2 px-2 text-right tabular-nums">{c.exposure ?? "—"} MDPs</td>
-              <td className="py-2 px-2 text-right tabular-nums">{c.avgScore?.toFixed(2) ?? "—"}</td>
-              {full && (
-                <td className="py-2 px-2 text-xs text-muted-foreground">{c.bucket}</td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className={wrapperClass}>
+      {title && (
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </h3>
+      )}
+      {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
+      {rows.length === 0 ? (
+        <div className="text-sm text-muted-foreground py-6 text-center">None.</div>
+      ) : (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-left text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+                {showRank && <th className="py-2 pr-3 w-10">#</th>}
+                <th className="py-2 pr-3">Candidate</th>
+                <th className="py-2 pr-3">Level</th>
+                <th className="py-2 pr-3">CDX</th>
+                <th className="py-2 pr-3">MDP exp.</th>
+                <th className="py-2 pr-3">Avg score</th>
+                <th className="py-2 pr-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c) => (
+                <tr key={`${c.name}-${c.rank}`} className="border-b last:border-0">
+                  {showRank && (
+                    <td className="py-3 pr-3 text-base font-semibold tabular-nums text-muted-foreground">
+                      {c.waitlistRank ?? c.rank}
+                    </td>
+                  )}
+                  <td className="py-3 pr-3 font-semibold text-foreground leading-tight">
+                    {c.name}
+                  </td>
+                  <td className="py-3 pr-3">
+                    <LevelPill level={c.level} />
+                  </td>
+                  <td className="py-3 pr-3 tabular-nums">{c.cdx ?? "—"}</td>
+                  <td className="py-3 pr-3 tabular-nums">
+                    {c.exposure ?? "—"}{" "}
+                    <span className="text-muted-foreground">MDPs</span>
+                  </td>
+                  <td className="py-3 pr-3 tabular-nums">
+                    {c.avgScore?.toFixed(2) ?? "—"}
+                  </td>
+                  <td className="py-3 pr-3">
+                    <StatusPill bucket={c.bucket} fallback={defaultStatus} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Score: 1 = Top · 2 = Good · 3 = Unclear · 4 = Not suitable
+          </p>
+        </div>
+      )}
     </div>
   );
+}
+
+function LevelPill({ level }: { level: string }) {
+  const short = level.match(/Project Leader/i)
+    ? "PL"
+    : level.match(/Consultant/i)
+      ? "C"
+      : level.match(/Principal/i)
+        ? "PR"
+        : level.match(/Associate/i)
+          ? "AD"
+          : level.slice(0, 3).toUpperCase();
+  const isPL = short === "PL";
+  return (
+    <span
+      title={level}
+      className={
+        isPL
+          ? "inline-flex items-center justify-center min-w-8 rounded-full bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 text-xs font-semibold text-emerald-900 dark:text-emerald-100 border border-emerald-300/70"
+          : "inline-flex items-center justify-center min-w-8 rounded-full bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:text-amber-100 border border-amber-300/70"
+      }
+    >
+      {short}
+    </span>
+  );
+}
+
+function StatusPill({ bucket, fallback }: { bucket: string; fallback?: StatusKind }) {
+  let kind: StatusKind = fallback ?? "affiliate";
+  let label = bucket;
+  if (/affiliate/i.test(bucket)) {
+    kind = "affiliate";
+    label = "AFFILIATE";
+  } else if (/waitlist/i.test(bucket)) {
+    kind = "waitlist";
+    const num = bucket.match(/\d+/)?.[0];
+    label = num ? `WAITLIST · #${num}` : "WAITLIST";
+  } else if (/no affiliation/i.test(bucket)) {
+    kind = "no";
+    label = "NO AFFILIATION";
+  }
+
+  const cls =
+    kind === "affiliate"
+      ? "bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-100 border-emerald-300/70"
+      : kind === "waitlist"
+        ? "bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-100 border-amber-300/70"
+        : "bg-rose-100 dark:bg-rose-900/50 text-rose-900 dark:text-rose-100 border-rose-300/70";
+
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1 text-[10px] font-bold tracking-wider uppercase border ${cls}`}
+    >
+      {label}
+    </span>
+  );
+}
+
+function simplifyCategory(full: string): string {
+  // e.g. "Category 1: ≥3 MDP exposure + 2+ top ratings · High potentials"
+  //   →  "Category 1 · High potentials"
+  const m = full.match(/^(Category\s+\d+).*?·\s*(.*)$/);
+  if (m) return `${m[1]} · ${m[2]}`;
+  const m2 = full.match(/^(Category\s+\d+)/);
+  return m2 ? m2[1] : full;
 }
