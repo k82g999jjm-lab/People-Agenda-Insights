@@ -50,7 +50,7 @@ export function AffiliationSection() {
     drillDesc = `${groups.waitlist.length} candidates currently on the waitlist`;
     drillRows = groups.waitlist;
   } else if (drill === "toAffiliate") {
-    drillTitle = "Recommended to affiliate to PSPA";
+    drillTitle = "Recently affiliated to PSPA";
     drillDesc = `${groups.toAffiliate.length} top candidates from May 2026 review`;
     drillRows = groups.toAffiliate;
   } else if (drill === "noAffiliation") {
@@ -89,7 +89,7 @@ export function AffiliationSection() {
           onClick={() => setDrill("pipeline")}
         />
         <KpiCard
-          label="Recommended to affiliate"
+          label="Recently affiliated"
           value={groups.toAffiliate.length}
           sub="Top picks from May 2026 review"
           accent="green"
