@@ -326,10 +326,11 @@ function PlNoPlatformCard({
   const cohortCounts = useMemo(() => {
     const m = new Map<string, number>();
     for (const p of rows) m.set(p.cohort, (m.get(p.cohort) ?? 0) + 1);
-    return Array.from(m.entries()).sort((a, b) => b[1] - a[1]);
+    return Array.from(m.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }, [rows]);
 
-  const share = pct(rows.length, totalPLs);
+  const share = totalPLs === 0 ? 0 : Math.round((rows.length / totalPLs) * 100);
+  const cohortShades = ["bg-rose-500", "bg-rose-400", "bg-rose-300"];
 
   return (
     <button
@@ -337,7 +338,8 @@ function PlNoPlatformCard({
       onClick={onClick}
       className="group text-left rounded-lg border border-card-border bg-card shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col"
     >
-      <div className="flex items-start justify-between gap-3 px-5 pt-4">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           PLs without a platform
         </div>
@@ -347,36 +349,55 @@ function PlNoPlatformCard({
         </span>
       </div>
 
-      <div className="px-5 pt-3 pb-2 flex items-baseline gap-2">
-        <span className="text-5xl font-semibold tabular-nums text-foreground leading-none">
-          {rows.length}
-        </span>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          / {totalPLs} PLs · <span className="font-semibold text-foreground">{share}</span>
+      {/* Hero metric */}
+      <div className="px-5 pt-4 flex items-end justify-between gap-3">
+        <div className="flex items-baseline gap-2">
+          <span className="text-5xl font-semibold tabular-nums text-foreground leading-none">
+            {rows.length}
+          </span>
+          <span className="text-sm text-muted-foreground tabular-nums">of {totalPLs}</span>
+        </div>
+        <span className="inline-flex items-center rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 px-2 py-1 text-sm font-semibold tabular-nums text-rose-700 dark:text-rose-300">
+          {share}%
         </span>
       </div>
-      <div className="px-5 text-xs text-muted-foreground">
-        PL-level &gt; 12 months tenure with no platform assigned
+      <div className="px-5 pt-1 text-xs text-muted-foreground">
+        PL-level, tenured 12+ months, no platform assigned
       </div>
 
+      {/* Cohort breakdown */}
       {cohortCounts.length > 0 && (
-        <div className="mx-5 mt-3 rounded-md bg-muted/40 border border-card-border/60 px-3 py-2">
+        <div className="mx-5 mt-4">
           <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
             By cohort
           </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1">
-            {cohortCounts.map(([cohort, n]) => (
-              <div key={cohort} className="flex items-baseline gap-1.5 text-sm">
+          <div className="flex h-2 rounded-full overflow-hidden bg-muted">
+            {cohortCounts.map(([cohort, n], i) => (
+              <div
+                key={cohort}
+                className={cohortShades[i % cohortShades.length]}
+                style={{ width: `${(n / rows.length) * 100}%` }}
+                title={`${cohort}: ${n}`}
+              />
+            ))}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            {cohortCounts.map(([cohort, n], i) => (
+              <div key={cohort} className="flex items-center gap-1.5 text-xs">
+                <span
+                  className={`h-2 w-2 rounded-sm ${cohortShades[i % cohortShades.length]}`}
+                />
+                <span className="text-muted-foreground">{cohort}</span>
                 <span className="font-semibold tabular-nums text-foreground">{n}</span>
-                <span className="text-xs text-muted-foreground">{cohort}</span>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      <div className="mt-auto px-5 pt-3 pb-4 text-[10px] uppercase tracking-wider text-primary font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
-        Click to view names <span>→</span>
+      {/* Footer */}
+      <div className="mt-auto px-5 pt-4 pb-4 text-[10px] uppercase tracking-wider text-primary font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+        View names <span>→</span>
       </div>
     </button>
   );
