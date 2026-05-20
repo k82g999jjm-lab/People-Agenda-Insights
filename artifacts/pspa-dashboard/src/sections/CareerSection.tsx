@@ -61,65 +61,90 @@ export function CareerSection() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        <KpiCard
-          label="On CM (Career Management)"
-          value={indicativeOnCM}
-          sub={`${pct(indicativeOnCM, primary.length)} of primary PPLs`}
-          accent="amber"
-          indicative
-          onClick={() => setDrill("onCM")}
-        />
-        <KpiCard
-          label="CM1 vs CM2 split"
-          value={
-            <div className="flex items-end gap-4">
-              <div className="flex flex-col leading-tight">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  CM1
-                </span>
-                <span className="text-3xl font-semibold tabular-nums">
-                  {INDICATIVE_CM1_COUNT}
-                </span>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Combined Career Management card (indicative) */}
+        <div className="lg:col-span-2 rounded-lg border border-dashed border-amber-400/70 bg-amber-50/40 dark:bg-amber-950/20 shadow-xs overflow-hidden">
+          <div className="flex items-center justify-between gap-3 px-5 pt-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Career Management
+            </h3>
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-100 border border-amber-300/80">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              Indicative · pending data
+            </span>
+          </div>
+          <div className="grid grid-cols-3 divide-x divide-amber-200/70 dark:divide-amber-900/40 mt-3">
+            <button
+              type="button"
+              onClick={() => setDrill("onCM")}
+              className="text-left px-5 py-4 hover:bg-amber-100/40 dark:hover:bg-amber-900/30 transition"
+            >
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                On CM
               </div>
-              <span className="pb-1.5 text-2xl font-light text-muted-foreground/60">/</span>
-              <div className="flex flex-col leading-tight">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  CM2
-                </span>
-                <span className="text-3xl font-semibold tabular-nums">
-                  {INDICATIVE_CM2_COUNT}
-                </span>
+              <div className="mt-1 text-3xl font-semibold tabular-nums text-foreground">
+                {indicativeOnCM}
               </div>
-            </div>
-          }
-          sub={`${INDICATIVE_CM1_COUNT + INDICATIVE_CM2_COUNT} PPLs on CM in total`}
-          accent="amber"
-          indicative
-          onClick={() => setDrill("cmSplit")}
-        />
-        <KpiCard
-          label="PLs >12mo with no platform"
-          value={plsNoPlatform.length}
-          sub="Click to view names"
-          accent="amber"
-          onClick={() => setDrill("noPlatform")}
-        />
-      </div>
-
-      <div className="rounded-lg border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 p-4">
-        <div className="flex items-start gap-3">
-          <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-100 border border-amber-300/80 whitespace-nowrap">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-            Indicative · pending data
-          </span>
-          <p className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
-            CM (Career Management) figures shown above are placeholders to illustrate the
-            intended shape of this section. Once you upload a sheet that flags who is on CM and
-            their CM1 / CM2 tier, these cards will populate with real names and the indicative
-            sticker will be removed automatically.
+              <div className="mt-1 text-xs text-muted-foreground">
+                {pct(indicativeOnCM, primary.length)} of primary PPLs
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrill("cmSplit")}
+              className="text-left px-5 py-4 hover:bg-amber-100/40 dark:hover:bg-amber-900/30 transition"
+            >
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                CM1
+              </div>
+              <div className="mt-1 text-3xl font-semibold tabular-nums text-foreground">
+                {INDICATIVE_CM1_COUNT}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {pct(INDICATIVE_CM1_COUNT, indicativeOnCM)} of CM cohort
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrill("cmSplit")}
+              className="text-left px-5 py-4 hover:bg-amber-100/40 dark:hover:bg-amber-900/30 transition"
+            >
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                CM2
+              </div>
+              <div className="mt-1 text-3xl font-semibold tabular-nums text-foreground">
+                {INDICATIVE_CM2_COUNT}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {pct(INDICATIVE_CM2_COUNT, indicativeOnCM)} of CM cohort
+              </div>
+            </button>
+          </div>
+          <p className="px-5 py-3 border-t border-amber-200/70 dark:border-amber-900/40 text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed bg-amber-50/60 dark:bg-amber-950/30">
+            Placeholder figures — upload a sheet flagging who is on CM (and their CM1 / CM2 tier)
+            and these will populate with real names automatically.
           </p>
         </div>
+
+        {/* PLs no platform card (real data) */}
+        <button
+          type="button"
+          onClick={() => setDrill("noPlatform")}
+          className="text-left rounded-lg border border-card-border bg-card p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all"
+        >
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            PLs &gt;12mo with no platform
+          </div>
+          <div className="mt-2 text-4xl font-semibold tabular-nums text-foreground">
+            {plsNoPlatform.length}
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">
+            Project Leaders at PL level &gt;12mo with no platform assigned
+          </div>
+          <div className="mt-3 text-[10px] uppercase tracking-wider text-primary/80 font-semibold">
+            Click to view names →
+          </div>
+        </button>
       </div>
 
       <div className="rounded-lg border border-card-border bg-card shadow-xs overflow-hidden">
