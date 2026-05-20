@@ -1,0 +1,31 @@
+kind = "data-app"
+previewPath = "/"
+title = "PSPA PPL Dashboard"
+version = "1.0.0"
+id = "artifacts/pspa-dashboard"
+router = "path"
+
+[[integratedSkills]]
+name = "data-visualization"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25509
+
+[services.development]
+run = "pnpm --filter @workspace/pspa-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pspa-dashboard", "run", "build" ]
+publicDir = "artifacts/pspa-dashboard/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25509"
+BASE_PATH = "/"
