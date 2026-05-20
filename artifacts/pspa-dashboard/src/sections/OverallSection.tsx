@@ -10,6 +10,7 @@ import {
   Pie,
   Cell,
   Legend,
+  LabelList,
 } from "recharts";
 import { PPLS, isArabicSpeaker, tier, PPL } from "@/data/pspa";
 import { KpiCard } from "@/components/KpiCard";
@@ -161,7 +162,13 @@ export function OverallSection() {
                   radius={[6, 6, 0, 0]}
                   cursor="pointer"
                   onClick={(d: any) => setDrill({ kind: "tier", tier: d.name })}
-                />
+                >
+                  <LabelList
+                    dataKey="total"
+                    position="top"
+                    style={{ fill: "hsl(var(--foreground))", fontSize: 12, fontWeight: 600 }}
+                  />
+                </Bar>
                 <Bar
                   dataKey="arabic"
                   name="Arabic"
@@ -169,7 +176,13 @@ export function OverallSection() {
                   radius={[6, 6, 0, 0]}
                   cursor="pointer"
                   onClick={(d: any) => setDrill({ kind: "arabic-tier", tier: d.name })}
-                />
+                >
+                  <LabelList
+                    dataKey="arabic"
+                    position="top"
+                    style={{ fill: "hsl(var(--foreground))", fontSize: 12, fontWeight: 600 }}
+                  />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

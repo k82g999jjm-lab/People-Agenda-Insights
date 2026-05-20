@@ -7,6 +7,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
+  LabelList,
 } from "recharts";
 import {
   PPLS,
@@ -150,6 +151,11 @@ export function StaffingSection() {
                 cursor="pointer"
                 onClick={(d: any) => setDrill({ kind: "bucket", label: d.name })}
               >
+                <LabelList
+                  dataKey="count"
+                  position="top"
+                  style={{ fill: "hsl(var(--foreground))", fontSize: 13, fontWeight: 600 }}
+                />
                 {chartData.map((d, i) => {
                   // Low billability = warmer red, high = green
                   const colors = [
