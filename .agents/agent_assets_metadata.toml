@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "zujYycbSa29SIxg3aFxR_"
+uri = "file://exports/pspa-dashboard-html.tar"
+type = "unspecified"
+title = "PSPA Dashboard — single-file HTML (unpack, then double-click pspa-dashboard.html)"
+
+[[outputs]]
+id = "1v5_tbRE2pr5Q6e6q-7sp"
+uri = "file://exports/pspa-dashboard.tar.gz"
+type = "unspecified"
+title = "PSPA Dashboard — full static build (unpack to host anywhere)"
