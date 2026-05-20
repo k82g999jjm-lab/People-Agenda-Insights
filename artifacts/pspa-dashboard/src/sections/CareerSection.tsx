@@ -74,51 +74,27 @@ export function CareerSection() {
             </span>
           </div>
           <div className="grid grid-cols-3 divide-x divide-amber-200/70 dark:divide-amber-900/40 mt-3">
-            <button
-              type="button"
+            <CmCell
+              label="On CM"
+              count={indicativeOnCM}
+              total={primary.length}
+              denomLabel="of primary PPLs"
               onClick={() => setDrill("onCM")}
-              className="text-left px-5 py-4 hover:bg-amber-100/40 dark:hover:bg-amber-900/30 transition"
-            >
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                On CM
-              </div>
-              <div className="mt-1 text-3xl font-semibold tabular-nums text-foreground">
-                {indicativeOnCM}
-              </div>
-              <div className="mt-1 text-xs text-muted-foreground">
-                {pct(indicativeOnCM, primary.length)} of primary PPLs
-              </div>
-            </button>
-            <button
-              type="button"
+            />
+            <CmCell
+              label="CM1"
+              count={INDICATIVE_CM1_COUNT}
+              total={indicativeOnCM}
+              denomLabel="of CM cohort"
               onClick={() => setDrill("cmSplit")}
-              className="text-left px-5 py-4 hover:bg-amber-100/40 dark:hover:bg-amber-900/30 transition"
-            >
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                CM1
-              </div>
-              <div className="mt-1 text-3xl font-semibold tabular-nums text-foreground">
-                {INDICATIVE_CM1_COUNT}
-              </div>
-              <div className="mt-1 text-xs text-muted-foreground">
-                {pct(INDICATIVE_CM1_COUNT, indicativeOnCM)} of CM cohort
-              </div>
-            </button>
-            <button
-              type="button"
+            />
+            <CmCell
+              label="CM2"
+              count={INDICATIVE_CM2_COUNT}
+              total={indicativeOnCM}
+              denomLabel="of CM cohort"
               onClick={() => setDrill("cmSplit")}
-              className="text-left px-5 py-4 hover:bg-amber-100/40 dark:hover:bg-amber-900/30 transition"
-            >
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                CM2
-              </div>
-              <div className="mt-1 text-3xl font-semibold tabular-nums text-foreground">
-                {INDICATIVE_CM2_COUNT}
-              </div>
-              <div className="mt-1 text-xs text-muted-foreground">
-                {pct(INDICATIVE_CM2_COUNT, indicativeOnCM)} of CM cohort
-              </div>
-            </button>
+            />
           </div>
           <p className="px-5 py-3 border-t border-amber-200/70 dark:border-amber-900/40 text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed bg-amber-50/60 dark:bg-amber-950/30">
             Placeholder figures — upload a sheet flagging who is on CM (and their CM1 / CM2 tier)
@@ -291,6 +267,51 @@ const plColumns = [
 function pct(n: number, d: number) {
   if (d === 0) return "0%";
   return `${Math.round((n / d) * 100)}%`;
+}
+
+function CmCell({
+  label,
+  count,
+  total,
+  denomLabel,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  total: number;
+  denomLabel: string;
+  onClick: () => void;
+}) {
+  const share = total === 0 ? 0 : Math.round((count / total) * 100);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group text-left px-5 py-4 hover:bg-amber-100/40 dark:hover:bg-amber-900/30 transition"
+    >
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+      </div>
+      <div className="mt-1 flex items-baseline gap-2">
+        <span className="text-3xl font-semibold tabular-nums text-foreground leading-none">
+          {count}
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">/ {total}</span>
+      </div>
+      <div className="mt-2.5 flex items-center gap-2">
+        <div className="flex-1 h-1.5 rounded-full bg-amber-200/60 dark:bg-amber-900/50 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-amber-500 dark:bg-amber-400 transition-[width] duration-500"
+            style={{ width: `${share}%` }}
+          />
+        </div>
+        <span className="text-xs font-semibold tabular-nums text-amber-900 dark:text-amber-200 min-w-[2.5rem] text-right">
+          {share}%
+        </span>
+      </div>
+      <div className="mt-1 text-[11px] text-muted-foreground">{denomLabel}</div>
+    </button>
+  );
 }
 
 function PlNoPlatformCard({
