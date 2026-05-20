@@ -22,8 +22,9 @@ import { KpiCard } from "@/components/KpiCard";
 import { DrillDialog } from "@/components/DrillDialog";
 import { PplTable } from "@/components/PplTable";
 
-const LEAVE_RX = /leave|mat leave|pat|flex/i;
-const AVAIL_RX = /available/i;
+const LEAVE_RX = /\b(leave|loa|sabbatical|maternity|paternity)\b/i;
+const HOLIDAY_RX = /\b(eid|public holiday|holiday)\b/i;
+const AVAIL_RX = /\bavailable\b/i;
 
 function fmtWeek(iso: string) {
   const d = new Date(iso);
@@ -61,14 +62,17 @@ export function StaffingSection() {
 
   const weekly = useMemo(() => {
     return WEEK_LABELS.map((iso, i) => {
-      const goingOnLeave: PPL[] = [];
+      const onLeave: PPL[] = [];
+      const onHoliday: PPL[] = [];
       const available: PPL[] = [];
       for (const p of primary) {
         const v = (p.weeks[i] || "").trim();
-        if (LEAVE_RX.test(v)) goingOnLeave.push(p);
+        if (HOLIDAY_RX.test(v)) onHoliday.push(p);
+        else if (LEAVE_RX.test(v)) onLeave.push(p);
         else if (AVAIL_RX.test(v)) available.push(p);
       }
-      return { iso, ...fmtWeek(iso), goingOnLeave, available };
+      const holiday = onHoliday.length > 0 ? onHoliday[0].weeks[i].trim() : null;
+      return { iso, ...fmtWeek(iso), onLeave, available, onHoliday, holiday };
     });
   }, [primary]);
 
@@ -119,10 +123,10 @@ export function StaffingSection() {
     drillDesc = `${drillRows.length} PPLs with CD BB in this range`;
   } else if (drill?.kind === "week") {
     const w = weekly[drill.weekIdx];
-    drillRows = drill.mode === "leave" ? w.goingOnLeave : w.available;
+    drillRows = drill.mode === "leave" ? w.onLeave : w.available;
     drillTitle =
       drill.mode === "leave"
-        ? `Going on leave — week of ${w.day} ${w.month}`
+        ? `On leave — week of ${w.day} ${w.month}`
         : `Available — week of ${w.day} ${w.month}`;
     drillDesc = `${drillRows.length} PPLs`;
   }
@@ -165,53 +169,64 @@ export function StaffingSection() {
             Availability snapshot — next {weekly.length} weeks
           </h3>
           <div className="mt-4">
-            <div className="grid grid-cols-[1fr_1fr_1fr] gap-x-2 pb-2 border-b text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+            <div className="grid grid-cols-[1fr_1.2fr_1fr] gap-x-2 pb-2 border-b text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
               <div>Week of</div>
-              <div>Going on leave</div>
+              <div>On leave</div>
               <div>Available</div>
             </div>
-            {weekly.map((w, i) => (
-              <div
-                key={w.iso}
-                className="grid grid-cols-[1fr_1fr_1fr] items-center gap-x-2 py-3 border-b last:border-0"
-              >
-                <div>
-                  <div className="text-lg font-semibold leading-tight">{w.day}</div>
-                  <div className="text-xs text-muted-foreground leading-tight">{w.month}</div>
-                </div>
-                <div>
-                  {w.goingOnLeave.length > 0 ? (
-                    <button
-                      onClick={() => setDrill({ kind: "week", weekIdx: i, mode: "leave" })}
-                      className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-900/50 px-3 py-1 text-xs font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-200 dark:hover:bg-amber-900/70 transition"
-                    >
-                      {w.goingOnLeave.length} PPL{w.goingOnLeave.length === 1 ? "" : "s"}
-                    </button>
+            {weekly.map((w, i) => {
+              const isHoliday = w.onHoliday.length === primary.length && w.onHoliday.length > 0;
+              return (
+                <div
+                  key={w.iso}
+                  className="grid grid-cols-[1fr_1.2fr_1fr] items-center gap-x-2 py-3 border-b last:border-0"
+                >
+                  <div>
+                    <div className="text-lg font-semibold leading-tight">{w.day}</div>
+                    <div className="text-xs text-muted-foreground leading-tight">{w.month}</div>
+                  </div>
+                  {isHoliday ? (
+                    <div className="col-span-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 dark:bg-rose-900/50 px-3 py-1 text-xs font-semibold text-rose-900 dark:text-rose-100 border border-rose-300/70">
+                        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                        Public holiday · {w.holiday} (all {w.onHoliday.length} PPLs off)
+                      </span>
+                    </div>
                   ) : (
-                    <span className="inline-flex items-center rounded-full bg-emerald-100/60 dark:bg-emerald-950/40 px-3 py-1 text-xs text-emerald-800 dark:text-emerald-200">
-                      0
-                    </span>
+                    <>
+                      <div>
+                        {w.onLeave.length > 0 ? (
+                          <button
+                            onClick={() => setDrill({ kind: "week", weekIdx: i, mode: "leave" })}
+                            className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-900/50 px-3 py-1 text-xs font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-200 dark:hover:bg-amber-900/70 transition"
+                          >
+                            {w.onLeave.length} PPL{w.onLeave.length === 1 ? "" : "s"}
+                          </button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">0</span>
+                        )}
+                      </div>
+                      <div>
+                        {w.available.length > 0 ? (
+                          <button
+                            onClick={() => setDrill({ kind: "week", weekIdx: i, mode: "available" })}
+                            className="inline-flex items-center rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-3 py-1 text-xs font-semibold text-emerald-900 dark:text-emerald-100 hover:bg-emerald-200 dark:hover:bg-emerald-900/70 transition"
+                          >
+                            {w.available.length} PPL{w.available.length === 1 ? "" : "s"}
+                          </button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
+                      </div>
+                    </>
                   )}
                 </div>
-                <div>
-                  {w.available.length > 0 ? (
-                    <button
-                      onClick={() => setDrill({ kind: "week", weekIdx: i, mode: "available" })}
-                      className="inline-flex items-center rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-3 py-1 text-xs font-semibold text-emerald-900 dark:text-emerald-100 hover:bg-emerald-200 dark:hover:bg-emerald-900/70 transition"
-                    >
-                      {w.available.length} PPL{w.available.length === 1 ? "" : "s"}
-                    </button>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">—</span>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <p className="mt-4 text-xs text-muted-foreground leading-relaxed">
-            Counts come from the weekly columns in the source sheet. The "leave" tally for the
-            week of 17 May largely reflects Eid. Upload a detailed staffing sheet for a richer
-            availability view.
+            Counts read directly from the weekly columns in the source sheet ("leave" / "available"
+            / "Eid"). Cells marked with a project, "tbc" or "50" are treated as staffed and excluded.
           </p>
         </div>
 
