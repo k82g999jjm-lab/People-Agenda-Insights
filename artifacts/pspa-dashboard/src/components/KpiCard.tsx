@@ -44,12 +44,12 @@ export function KpiCard({
       )}
     >
       {indicative && (
-        <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-100 border border-amber-300/80">
+        <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-100 border border-amber-300/80">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
           Indicative · pending data
         </span>
       )}
-      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground pr-2">
+      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
         {label}
       </div>
       <div
