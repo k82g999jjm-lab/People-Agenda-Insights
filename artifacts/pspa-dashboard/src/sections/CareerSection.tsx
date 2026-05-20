@@ -165,9 +165,7 @@ export function CareerSection() {
                     >
                       <td className="py-3 px-5 font-semibold text-foreground">{p.name}</td>
                       <td className="py-3 px-3">
-                        <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground border border-card-border">
-                          {p.cohort}
-                        </span>
+                        <CohortPill cohort={p.cohort} />
                       </td>
                       <td className="py-3 px-3 text-right">
                         {tenure != null ? (
@@ -300,6 +298,24 @@ const plColumns = [
 function pct(n: number, d: number) {
   if (d === 0) return "0%";
   return `${Math.round((n / d) * 100)}%`;
+}
+
+function CohortPill({ cohort }: { cohort: string }) {
+  const map: Record<string, string> = {
+    PL1: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-900/60",
+    PL2: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-900/60",
+    PL3: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-900/60",
+  };
+  const cls =
+    map[cohort] ??
+    "bg-secondary text-secondary-foreground border-card-border";
+  return (
+    <span
+      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold border ${cls}`}
+    >
+      {cohort}
+    </span>
+  );
 }
 
 function CmCell({
