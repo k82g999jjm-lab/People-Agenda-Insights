@@ -30,7 +30,7 @@ type DrillKey =
   | null;
 
 export function OverallSection() {
-  const [mdpCount, setMdpCount] = useState<number>(13); // editable; default = # of Partners on the list
+  const [mdpCount, setMdpCount] = useState<number>(25); // editable default
   const [drill, setDrill] = useState<DrillKey>(null);
 
   const primary = useMemo(() => PPLS.filter((p) => p.isPrimary), []);
