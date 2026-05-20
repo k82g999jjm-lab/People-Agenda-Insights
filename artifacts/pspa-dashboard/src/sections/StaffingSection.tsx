@@ -245,13 +245,13 @@ export function StaffingSection() {
                   style={{ fill: "hsl(var(--foreground))", fontSize: 13, fontWeight: 600 }}
                 />
                 {chartData.map((d, i) => {
-                  // Low billability = warmer red, high = green
+                  // Low billability = warmer red, high = BCG green
                   const colors = [
-                    "hsl(0 70% 55%)",
-                    "hsl(20 80% 55%)",
-                    "hsl(38 90% 55%)",
-                    "hsl(90 50% 45%)",
-                    "hsl(158 65% 35%)",
+                    "hsl(0 72% 48%)",
+                    "hsl(18 85% 52%)",
+                    "hsl(38 92% 52%)",
+                    "hsl(152 70% 38%)",
+                    "hsl(159 100% 18%)",
                   ];
                   return <Cell key={i} fill={colors[i]} />;
                 })}

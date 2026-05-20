@@ -14,9 +14,9 @@ type Props = {
 const accentMap = {
   default: "bg-card",
   amber: "bg-amber-50 dark:bg-amber-950/40",
-  green: "bg-emerald-50 dark:bg-emerald-950/40",
+  green: "bg-[hsl(159_60%_96%)] dark:bg-emerald-950/40",
   red: "bg-rose-50 dark:bg-rose-950/40",
-  blue: "bg-sky-50 dark:bg-sky-950/40",
+  blue: "bg-[hsl(0_0%_97%)] dark:bg-sky-950/40",
 };
 
 export function KpiCard({
