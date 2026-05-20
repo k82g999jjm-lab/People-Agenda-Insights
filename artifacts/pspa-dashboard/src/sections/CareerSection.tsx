@@ -127,24 +127,11 @@ export function CareerSection() {
         </div>
 
         {/* PLs no platform card (real data) */}
-        <button
-          type="button"
+        <PlNoPlatformCard
+          rows={plsNoPlatform}
+          totalPLs={primary.filter((p) => tier(p.jobTitle) === "PL").length}
           onClick={() => setDrill("noPlatform")}
-          className="text-left rounded-lg border border-card-border bg-card p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all"
-        >
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            PLs &gt;12mo with no platform
-          </div>
-          <div className="mt-2 text-4xl font-semibold tabular-nums text-foreground">
-            {plsNoPlatform.length}
-          </div>
-          <div className="mt-1 text-xs text-muted-foreground">
-            Project Leaders at PL level &gt;12mo with no platform assigned
-          </div>
-          <div className="mt-3 text-[10px] uppercase tracking-wider text-primary/80 font-semibold">
-            Click to view names →
-          </div>
-        </button>
+        />
       </div>
 
       <div className="rounded-lg border border-card-border bg-card shadow-xs overflow-hidden">
@@ -304,4 +291,72 @@ const plColumns = [
 function pct(n: number, d: number) {
   if (d === 0) return "0%";
   return `${Math.round((n / d) * 100)}%`;
+}
+
+function PlNoPlatformCard({
+  rows,
+  totalPLs,
+  onClick,
+}: {
+  rows: PPL[];
+  totalPLs: number;
+  onClick: () => void;
+}) {
+  const cohortCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const p of rows) m.set(p.cohort, (m.get(p.cohort) ?? 0) + 1);
+    return Array.from(m.entries()).sort((a, b) => b[1] - a[1]);
+  }, [rows]);
+
+  const share = pct(rows.length, totalPLs);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group text-left rounded-lg border border-card-border bg-card shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col"
+    >
+      <div className="flex items-start justify-between gap-3 px-5 pt-4">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          PLs without a platform
+        </div>
+        <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60">
+          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+          Watchlist
+        </span>
+      </div>
+
+      <div className="px-5 pt-3 pb-2 flex items-baseline gap-2">
+        <span className="text-5xl font-semibold tabular-nums text-foreground leading-none">
+          {rows.length}
+        </span>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          / {totalPLs} PLs · <span className="font-semibold text-foreground">{share}</span>
+        </span>
+      </div>
+      <div className="px-5 text-xs text-muted-foreground">
+        PL-level &gt; 12 months tenure with no platform assigned
+      </div>
+
+      {cohortCounts.length > 0 && (
+        <div className="mx-5 mt-3 rounded-md bg-muted/40 border border-card-border/60 px-3 py-2">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+            By cohort
+          </div>
+          <div className="flex flex-wrap gap-x-3 gap-y-1">
+            {cohortCounts.map(([cohort, n]) => (
+              <div key={cohort} className="flex items-baseline gap-1.5 text-sm">
+                <span className="font-semibold tabular-nums text-foreground">{n}</span>
+                <span className="text-xs text-muted-foreground">{cohort}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="mt-auto px-5 pt-3 pb-4 text-[10px] uppercase tracking-wider text-primary font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+        Click to view names <span>→</span>
+      </div>
+    </button>
+  );
 }
