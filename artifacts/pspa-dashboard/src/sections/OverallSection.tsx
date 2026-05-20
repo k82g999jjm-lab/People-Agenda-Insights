@@ -54,12 +54,11 @@ export function OverallSection() {
 
   const totalArabic = useMemo(() => primary.filter(isArabicSpeaker), [primary]);
 
-  const cohortChart = TIERS.map((t, i) => ({
+  const cohortChart = TIERS.map((t) => ({
     name: t,
     total: byTier[t].length,
     arabic: arabicByTier[t].length,
     nonArabic: byTier[t].length - arabicByTier[t].length,
-    fill: COLORS[i],
   }));
 
   const arabicPie = [
