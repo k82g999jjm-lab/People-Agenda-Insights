@@ -58,6 +58,7 @@ export function OverallSection() {
     name: t,
     total: byTier[t].length,
     arabic: arabicByTier[t].length,
+    nonArabic: byTier[t].length - arabicByTier[t].length,
     fill: COLORS[i],
   }));
 
@@ -139,11 +140,16 @@ export function OverallSection() {
         <div className="lg:col-span-2 rounded-lg border border-card-border bg-card p-5 shadow-xs">
           <h3 className="text-base font-semibold">PPLs by cohort</h3>
           <p className="text-xs text-muted-foreground mb-4">
-            Total per cohort, with Arabic speakers highlighted. Click a bar to view names.
+            Each bar's full height is the cohort total; the dark green portion shows Arabic
+            speakers within that cohort. Click a segment to view names.
           </p>
-          <div className="h-64">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={cohortChart} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <BarChart
+                data={cohortChart}
+                margin={{ top: 24, right: 10, left: 0, bottom: 0 }}
+                barCategoryGap="30%"
+              >
                 <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} allowDecimals={false} />
                 <Tooltip
@@ -153,34 +159,43 @@ export function OverallSection() {
                     borderRadius: 8,
                     fontSize: 12,
                   }}
+                  formatter={(value: number, name: string) => [`${value} PPLs`, name]}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar
-                  dataKey="total"
-                  name="Total"
-                  fill="hsl(var(--chart-1))"
-                  radius={[6, 6, 0, 0]}
-                  cursor="pointer"
-                  onClick={(d: any) => setDrill({ kind: "tier", tier: d.name })}
-                >
-                  <LabelList
-                    dataKey="total"
-                    position="top"
-                    style={{ fill: "hsl(var(--foreground))", fontSize: 12, fontWeight: 600 }}
-                  />
-                </Bar>
-                <Bar
                   dataKey="arabic"
-                  name="Arabic"
-                  fill="hsl(var(--chart-2))"
-                  radius={[6, 6, 0, 0]}
+                  name="Arabic speakers"
+                  stackId="cohort"
+                  fill="hsl(var(--chart-1))"
                   cursor="pointer"
                   onClick={(d: any) => setDrill({ kind: "arabic-tier", tier: d.name })}
                 >
                   <LabelList
                     dataKey="arabic"
+                    position="center"
+                    style={{ fill: "white", fontSize: 12, fontWeight: 700 }}
+                    formatter={(v: number) => (v > 0 ? v : "")}
+                  />
+                </Bar>
+                <Bar
+                  dataKey="nonArabic"
+                  name="Non-Arabic"
+                  stackId="cohort"
+                  fill="hsl(var(--chart-2))"
+                  radius={[6, 6, 0, 0]}
+                  cursor="pointer"
+                  onClick={(d: any) => setDrill({ kind: "tier", tier: d.name })}
+                >
+                  <LabelList
+                    dataKey="nonArabic"
+                    position="center"
+                    style={{ fill: "hsl(158 40% 15%)", fontSize: 12, fontWeight: 700 }}
+                    formatter={(v: number) => (v > 0 ? v : "")}
+                  />
+                  <LabelList
+                    dataKey="total"
                     position="top"
-                    style={{ fill: "hsl(var(--foreground))", fontSize: 12, fontWeight: 600 }}
+                    style={{ fill: "hsl(var(--foreground))", fontSize: 13, fontWeight: 700 }}
                   />
                 </Bar>
               </BarChart>
