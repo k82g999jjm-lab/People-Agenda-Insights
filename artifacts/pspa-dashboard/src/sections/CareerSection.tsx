@@ -144,37 +144,70 @@ export function CareerSection() {
                 </tr>
               </thead>
               <tbody>
-                {plsNoPlatform.map((p, i) => (
-                  <tr
-                    key={p.name}
-                    className={`border-t border-card-border hover:bg-muted/30 transition-colors ${i % 2 === 1 ? "bg-muted/15" : ""}`}
-                  >
-                    <td className="py-3 px-5 font-semibold text-foreground">{p.name}</td>
-                    <td className="py-3 px-3">
-                      <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground border border-card-border">
-                        {p.cohort}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 text-right tabular-nums">
-                      {p.cdx != null ? (
-                        <>
-                          {p.cdx} <span className="text-muted-foreground text-xs">mo</span>
-                        </>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="py-3 px-3 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-                      {p.office}
-                    </td>
-                    <td className="py-3 px-3 text-muted-foreground italic">
-                      {p.platform?.trim() || "—"}
-                    </td>
-                    <td className="py-3 px-5 text-xs text-muted-foreground max-w-xs">
-                      {p.availabilityComments || ""}
-                    </td>
-                  </tr>
-                ))}
+                {plsNoPlatform.map((p, i) => {
+                  const tenure = p.cdx ?? null;
+                  const tenureTone =
+                    tenure == null
+                      ? "text-muted-foreground"
+                      : tenure >= 24
+                        ? "text-rose-700 dark:text-rose-300"
+                        : tenure >= 18
+                          ? "text-amber-700 dark:text-amber-300"
+                          : "text-foreground";
+                  const comment = (p.availabilityComments || "").trim();
+                  const m = comment.match(/^(\d{3,5})\s*:\s*(.*)$/);
+                  const reqCode = m?.[1] ?? null;
+                  const reqText = m?.[2] ?? comment;
+                  return (
+                    <tr
+                      key={p.name}
+                      className={`border-t border-card-border hover:bg-muted/30 transition-colors ${i % 2 === 1 ? "bg-muted/15" : ""}`}
+                    >
+                      <td className="py-3 px-5 font-semibold text-foreground">{p.name}</td>
+                      <td className="py-3 px-3">
+                        <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground border border-card-border">
+                          {p.cohort}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-right">
+                        {tenure != null ? (
+                          <span className={`inline-flex items-baseline gap-1 tabular-nums ${tenureTone}`}>
+                            <span className="font-semibold text-sm">{tenure}</span>
+                            <span className="text-[11px] text-muted-foreground">mo</span>
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="inline-flex items-center rounded border border-card-border bg-muted/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          {p.office}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-sm">
+                        {p.platform?.trim() ? (
+                          <span className="text-foreground">{p.platform.trim()}</span>
+                        ) : (
+                          <span className="text-muted-foreground/70">— none —</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-5 text-xs max-w-xs">
+                        {comment ? (
+                          <span className="inline-flex items-baseline gap-2">
+                            {reqCode && (
+                              <span className="inline-flex items-center rounded bg-primary/10 text-primary px-1.5 py-0.5 text-[10px] font-semibold tabular-nums tracking-wide">
+                                #{reqCode}
+                              </span>
+                            )}
+                            <span className="text-foreground/80">{reqText}</span>
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground/60">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
